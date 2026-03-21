@@ -3,7 +3,7 @@
 -- Visual / UI plugins:
 --   petrolnoir   — colorscheme
 --   lualine      — statusline
---   startup.nvim — dashboard / start screen
+--   snacks.nvim  — dashboard, notifier, indent guides, word highlights
 
 return {
 
@@ -12,9 +12,16 @@ return {
   -- ───────────────────────────────────────────────────────────────────────────
   {
     'connormxfadden/petrolnoir.nvim',
-    priority = 1000, -- must load before all other UI plugins
+    priority = 1000,
     lazy = false,
-    config = function() vim.cmd.colorscheme 'petrolnoir' end,
+    config = function()
+      require('petrolnoir').setup {
+        styles = {
+          comments = { italic = false },
+        },
+      }
+      vim.cmd.colorscheme 'petrolnoir'
+    end,
   },
 
   -- ───────────────────────────────────────────────────────────────────────────
@@ -30,7 +37,7 @@ return {
         theme = 'iceberg_dark',
         component_separators = { left = '', right = '' },
         section_separators = { left = '', right = '' },
-        globalstatus = true, -- single statusline across all splits
+        globalstatus = true,
         disabled_filetypes = {
           statusline = { 'neo-tree', 'dashboard' },
         },
@@ -38,8 +45,6 @@ return {
       sections = {
         lualine_a = { 'mode' },
         lualine_b = { 'branch', 'diff', 'diagnostics' },
-        -- Show relative path instead of just filename for better context
-        -- in a monorepo where many files share the same name.
         lualine_c = { { 'filename', path = 1 } },
         lualine_x = { 'encoding', 'fileformat', 'filetype' },
         lualine_y = { 'progress' },
@@ -58,7 +63,7 @@ return {
   },
 
   -- ───────────────────────────────────────────────────────────────────────────
-  -- Start screen
+  -- Dashboard & utilities (snacks.nvim)
   -- ───────────────────────────────────────────────────────────────────────────
   {
     'folke/snacks.nvim',

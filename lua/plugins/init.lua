@@ -13,4 +13,12 @@
 -- Add new one-off plugins here before they grow large enough to warrant
 -- their own file.
 
-return {}
+return {
+  {
+    'greggh/claude-code.nvim',
+    dependencies = {
+      'nvim-lua/plenary.nvim', -- Required for git operations
+    },
+    config = function() require('claude-code').setup() end,
+  },
+}

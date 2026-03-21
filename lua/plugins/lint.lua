@@ -34,8 +34,7 @@ return {
         typescript = { 'eslint_d' },
         typescriptreact = { 'eslint_d' },
 
-        -- Python — ruff covers style, lint, and import sorting
-        python = { 'ruff' },
+        -- Python — pyright handles linting via LSP; formatting via isort + black (conform)
 
         -- Infrastructure
         dockerfile = { 'hadolint' },

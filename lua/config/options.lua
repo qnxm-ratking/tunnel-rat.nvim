@@ -1,60 +1,89 @@
 -- lua/config/options.lua
 --
--- Vim options that aren't set by kickstart or that override its defaults.
---
--- Kickstart already sets many sensible defaults. Check init.lua before adding
--- anything here to avoid redundancy. Kickstart covers:
---   number, relativenumber, mouse, clipboard (unnamedplus), breakindent,
---   undofile, ignorecase, smartcase, signcolumn, updatetime, timeoutlen,
---   splitright, splitbelow, list + listchars, scrolloff, hlsearch, inccommand
+-- All Vim options, autocmds for options, and diagnostic configuration.
 
 local opt = vim.opt
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- General
+-- ─────────────────────────────────────────────────────────────────────────────
+
+opt.number = true
+opt.relativenumber = true
+opt.mouse = 'a'
+opt.showmode = false
+opt.confirm = true
+
+-- Sync clipboard between OS and Neovim (scheduled to avoid slowing startup)
+vim.schedule(function() opt.clipboard = 'unnamedplus' end)
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Indentation
 -- ─────────────────────────────────────────────────────────────────────────────
 
-opt.tabstop = 2 -- Visual width of a tab character
-opt.softtabstop = 2 -- How many spaces <Tab>/<BS> insert/delete
-opt.shiftwidth = 2 -- Width used by >> and autoindent
-opt.expandtab = true -- Insert spaces instead of tab characters
-opt.smartindent = true -- Context-aware autoindenting
+opt.tabstop = 2
+opt.softtabstop = 2
+opt.shiftwidth = 2
+opt.expandtab = true
+opt.smartindent = true
+opt.breakindent = true
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Appearance
 -- ─────────────────────────────────────────────────────────────────────────────
 
-opt.termguicolors = true -- 24-bit colour (required by petrolnoir + lualine)
-opt.cursorline = false -- Highlight the current line
-opt.colorcolumn = '100' -- Soft ruler at 100 chars (suits TS/Python conventions)
-opt.wrap = false -- Don't wrap long lines
-opt.showmode = false -- Mode is shown in lualine; don't double-display it
-opt.pumheight = 10 -- Max items in completion popup
+opt.termguicolors = true
+opt.cursorline = false
+opt.colorcolumn = '100'
+opt.wrap = false
+opt.pumheight = 10
+opt.signcolumn = 'yes'
+
+-- Whitespace characters
+opt.list = true
+opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+
+-- Preview substitutions live, as you type
+opt.inccommand = 'split'
+
+-- Minimal number of screen lines to keep above and below the cursor
+opt.scrolloff = 10
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Files
 -- ─────────────────────────────────────────────────────────────────────────────
 
-opt.swapfile = false -- Swapfiles are noisy; undofile (set by kickstart) is enough
-opt.undolevels = 10000 -- Generous undo history
+opt.swapfile = false
+opt.undofile = true
+opt.undolevels = 10000
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Search
 -- ─────────────────────────────────────────────────────────────────────────────
 
--- kickstart already sets ignorecase + smartcase + hlsearch.
--- grepprg: use ripgrep if available, which is required by telescope live_grep anyway.
+opt.ignorecase = true
+opt.smartcase = true
+
+-- Use ripgrep if available
 if vim.fn.executable 'rg' == 1 then
   opt.grepprg = 'rg --vimgrep --smart-case'
   opt.grepformat = '%f:%l:%c:%m'
 end
 
 -- ─────────────────────────────────────────────────────────────────────────────
+-- Timing
+-- ─────────────────────────────────────────────────────────────────────────────
+
+opt.updatetime = 250
+opt.timeoutlen = 300
+
+-- ─────────────────────────────────────────────────────────────────────────────
 -- Splits & windows
 -- ─────────────────────────────────────────────────────────────────────────────
 
--- kickstart already sets splitright + splitbelow.
-opt.winminwidth = 5 -- Minimum width for any window
+opt.splitright = true
+opt.splitbelow = true
+opt.winminwidth = 5
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Completion
@@ -63,19 +92,33 @@ opt.winminwidth = 5 -- Minimum width for any window
 opt.completeopt = { 'menuone', 'noselect', 'noinsert' }
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- Folding (using Treesitter-based folds)
+-- Folding (Treesitter-based)
 -- ─────────────────────────────────────────────────────────────────────────────
 
 opt.foldmethod = 'expr'
 opt.foldexpr = 'nvim_treesitter#foldexpr()'
-opt.foldlevel = 99 -- Start with everything unfolded
+opt.foldlevel = 99
 opt.foldlevelstart = 99
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Diff
 -- ─────────────────────────────────────────────────────────────────────────────
 
-opt.diffopt:append 'linematch:60' -- Better diff alignment for similar lines
+opt.diffopt:append 'linematch:60'
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Diagnostics
+-- ─────────────────────────────────────────────────────────────────────────────
+
+vim.diagnostic.config {
+  update_in_insert = false,
+  severity_sort = true,
+  float = { border = 'rounded', source = 'if_many' },
+  underline = { severity = vim.diagnostic.severity.ERROR },
+  virtual_text = true,
+  virtual_lines = false,
+  jump = { float = true },
+}
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Filetype-specific overrides
@@ -91,7 +134,7 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Git commit messages: wrap at 72 chars (conventional commit standard)
+-- Git commit messages: wrap at 72 chars
 vim.api.nvim_create_autocmd('FileType', {
   pattern = { 'gitcommit' },
   callback = function()
@@ -118,7 +161,8 @@ vim.api.nvim_create_autocmd('FileType', {
 -- Highlight yanked text briefly
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight yanked text',
-  callback = function() vim.highlight.on_yank { timeout = 200 } end,
+  group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
+  callback = function() vim.hl.on_yank { timeout = 200 } end,
 })
 
 -- Return to last cursor position when reopening a file
@@ -131,7 +175,7 @@ vim.api.nvim_create_autocmd('BufReadPost', {
   end,
 })
 
--- Remove trailing whitespace on save (excludes markdown where trailing spaces are meaningful)
+-- Remove trailing whitespace on save (excludes markdown)
 vim.api.nvim_create_autocmd('BufWritePre', {
   desc = 'Remove trailing whitespace',
   pattern = { '*' },

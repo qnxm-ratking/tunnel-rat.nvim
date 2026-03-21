@@ -1,59 +1,63 @@
 -- lua/plugins/editor.lua
 --
--- General editing quality-of-life plugins:
---   nvim-autopairs     — auto-close brackets, quotes, etc.
---   nvim-ts-autotag    — auto-close and rename HTML/JSX tags
---   indent-blankline   — indentation guides
+-- General editing quality-of-life plugins.
 
 return {
 
-  -- ───────────────────────────────────────────────────────────────────────────
-  -- Autopairs
-  -- Pairs up (), [], {}, '', "", `` on insert.
-  -- Integrates with nvim-cmp automatically if cmp is present.
-  -- ───────────────────────────────────────────────────────────────────────────
+  -- Detect indentation automatically
+  { 'NMAC427/guess-indent.nvim', opts = {} },
+
+  -- Show pending keybinds
   {
-    'windwp/nvim-autopairs',
-    event = 'InsertEnter',
+    'folke/which-key.nvim',
+    event = 'VimEnter',
     opts = {
-      check_ts = true, -- use Treesitter to avoid pairing inside strings/comments
-      ts_config = {
-        lua = { 'string' },
-        python = { 'string' },
-      },
-      fast_wrap = {
-        map = '<M-e>', -- Alt+e wraps the next word/expression in a pair
+      delay = 0,
+      icons = { mappings = vim.g.have_nerd_font },
+      spec = {
+        { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
+        { '<leader>t', group = '[T]oggle' },
+        { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
       },
     },
   },
 
-  -- ───────────────────────────────────────────────────────────────────────────
-  -- Autotag
-  -- Automatically closes and renames paired HTML/JSX/TSX tags.
-  -- Relies on Treesitter — ensure the relevant parsers are installed.
-  -- ───────────────────────────────────────────────────────────────────────────
+  -- Highlight TODO, NOTE, etc. in comments
+  { 'folke/todo-comments.nvim', event = 'VimEnter', dependencies = { 'nvim-lua/plenary.nvim' }, opts = { signs = false } },
+
+  -- mini.nvim modules (textobjects + surround)
+  {
+    'nvim-mini/mini.nvim',
+    config = function()
+      require('mini.ai').setup { n_lines = 500 }
+      require('mini.surround').setup()
+    end,
+  },
+
+  -- Autopairs — auto-close brackets, quotes, etc.
+  {
+    'windwp/nvim-autopairs',
+    event = 'InsertEnter',
+    opts = {
+      check_ts = true,
+      ts_config = {
+        lua = { 'string' },
+        python = { 'string' },
+      },
+      fast_wrap = { map = '<M-e>' },
+    },
+  },
+
+  -- Auto-close/rename HTML/JSX tags
   {
     'windwp/nvim-ts-autotag',
     event = { 'BufReadPre', 'BufNewFile' },
-    ft = {
-      'html',
-      'xml',
-      'javascript',
-      'javascriptreact',
-      'typescript',
-      'typescriptreact',
-      'tsx',
-      'jsx',
-      'svelte',
-      'vue',
-    },
+    ft = { 'html', 'xml', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'tsx', 'jsx', 'svelte', 'vue' },
     opts = {
       enable_close = true,
       enable_rename = true,
       enable_close_on_slash = true,
     },
-    -- Per-filetype overrides: plain HTML auto-close can be noisy
-    -- because many HTML editors handle it themselves.
     config = function(_, opts)
       require('nvim-ts-autotag').setup {
         opts = opts,
@@ -62,41 +66,5 @@ return {
         },
       }
     end,
-  },
-
-  -- ───────────────────────────────────────────────────────────────────────────
-  -- Indent guides
-  -- Draws vertical lines at each indentation level.
-  -- ───────────────────────────────────────────────────────────────────────────
-  {
-    'lukas-reineke/indent-blankline.nvim',
-    event = { 'BufReadPre', 'BufNewFile' },
-    main = 'ibl',
-    opts = {
-      indent = {
-        -- Use a subtler character than the default so it doesn't compete
-        -- with code visually. Change to '│' if you want more contrast.
-        char = '▏',
-      },
-      scope = {
-        -- Highlight the current scope's indent level (requires Treesitter)
-        enabled = true,
-        show_start = false, -- underline on scope open line can be noisy
-        show_end = false,
-      },
-      exclude = {
-        filetypes = {
-          'help',
-          'dashboard',
-          'neo-tree',
-          'Trouble',
-          'trouble',
-          'lazy',
-          'mason',
-          'notify',
-          'toggleterm',
-        },
-      },
-    },
   },
 }
