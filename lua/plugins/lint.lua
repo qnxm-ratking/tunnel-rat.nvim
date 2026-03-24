@@ -35,7 +35,7 @@ return {
         typescriptreact = { 'eslint_d' },
 
         -- Python — ruff covers style, lint, and import sorting
-        python = { 'ruff' },
+        -- python = { 'ruff' },
 
         -- Infrastructure
         dockerfile = { 'hadolint' },
